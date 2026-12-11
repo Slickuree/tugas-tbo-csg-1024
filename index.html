@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memahami Context-Sensitive Grammar (CSG) — Zia Ulhaq</title>
+  <!-- Menggunakan Tailwind CSS untuk layouting minimalis dan tipografi bersih -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dan JetBrains Mono untuk teks utama dan simbol -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-[#FAFAFA] text-[#1A1A1A] font-sans antialiased leading-[1.75] selection:bg-[#E5E5E5] selection:text-[#111111]">
+
+  <!-- Container utama dengan lebar nyaman baca layaknya artikel blog atau esai -->
+  <main class="max-w-[680px] mx-auto px-5 py-12 sm:py-16">
+
+    <!-- Header / Byline Penulis -->
+    <header class="pb-8 mb-10 border-b border-[#E5E5E5]">
+      <p class="text-xs font-mono uppercase tracking-wider text-[#666666] mb-2">
+        Pengantar Ilmu Komputer untuk Umum
+      </p>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-snug mb-3">
+        Apa Itu Context-Sensitive Grammar (CSG)? Penjelasan Santai Tanpa Istilah Ribet
+      </h1>
+      <p class="text-[15px] text-[#555555] mb-5">
+        Tulisan pengantar buat kamu yang sama sekali belum pernah belajar dunia IT atau pemrograman, tapi penasaran bagaimana komputer memahami aturan bahasa.
+      </p>
+      <div class="text-sm text-[#444444] flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>Ditulis oleh <strong class="font-semibold text-[#111111]">Zia Ulhaq</strong></span>
+        <span class="text-[#CCCCCC]">&bull;</span>
+        <span class="font-mono text-xs text-[#666666]">NIM D121251024</span>
+      </div>
+
+      <!-- Navigasi Bagian -->
+      <nav aria-label="Daftar Bahasan" class="mt-6 pt-5 border-t border-[#EEEEEE]">
+        <p class="text-xs font-medium text-[#666666] mb-2">Isi Tulisan:</p>
+        <ol class="list-decimal list-inside text-sm space-y-1 text-[#333333]">
+          <li><a href="#apa-itu-csg" class="underline decoration-[#CCCCCC] underline-offset-4 hover:decoration-[#111111]">Apa itu Context-Sensitive Grammar (CSG)?</a></li>
+          <li><a href="#perbedaan-grammar" class="underline decoration-[#CCCCCC] underline-offset-4 hover:decoration-[#111111]">Bedanya dengan Regular Grammar dan Context-Free Grammar</a></li>
+          <li><a href="#aturan-produksi" class="underline decoration-[#CCCCCC] underline-offset-4 hover:decoration-[#111111]">Cara kerja aturan produksinya</a></li>
+          <li><a href="#pengenalan-lba" class="underline decoration-[#CCCCCC] underline-offset-4 hover:decoration-[#111111]">Kenalan dengan Linear Bounded Automata (LBA)</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <!-- Konten Artikel -->
+    <article class="space-y-12 text-[16px] text-[#222222]">
+
+      <!-- BAGIAN 1: Apa itu CSG? -->
+      <section id="apa-itu-csg" class="scroll-mt-8">
+        <h2 class="text-xl font-semibold text-[#111111] mb-4">
+          1. Apa itu Context-Sensitive Grammar (CSG)?
+        </h2>
+        <p class="mb-4">
+          Waktu sekolah dulu, kita pasti pernah belajar tata bahasa (<em>grammar</em>)—aturan yang menentukan mana kalimat yang benar dan mana yang berantakan. Nah, komputer ternyata juga butuh "tata bahasa" serupa. Bedanya, tata bahasa milik komputer dipakai untuk mengecek apakah susunan kode, rumus, atau pola teks sudah mengikuti aturan yang disepakati atau belum.
+        </p>
+        <p class="mb-4">
+          Salah satu jenis tata bahasa yang dipelajari di ilmu komputer adalah <strong>Context-Sensitive Grammar (CSG)</strong>. Kalau diterjemahkan bebas, artinya adalah <em>tata bahasa yang peka terhadap konteks</em>. Maksudnya simpel: <strong>sebuah huruf atau simbol hanya boleh diubah menjadi bentuk lain jika "tetangga" di sebelah kiri dan kanannya cocok dengan syarat tertentu</strong>.
+        </p>
+        
+        <!-- Kotak Analogi Sehari-hari -->
+        <div class="my-6 p-4 bg-white border border-[#E5E5E5] rounded">
+          <p class="text-sm font-semibold text-[#111111] mb-1">Bayangkan aturan imbuhan dalam Bahasa Indonesia:</p>
+          <p class="text-sm text-[#444444]">
+            Awalan <strong>me-</strong> tidak selalu ditulis "me-". Kalau ketemu kata <em>baca</em>, dia berubah jadi <strong>mem</strong>baca. Kalau ketemu kata <em>sapu</em>, dia berubah jadi <strong>meny</strong>apu. Kalau ketemu <em>gambar</em>, dia jadi <strong>meng</strong>gambar. Perubahan bentuk awalan itu sangat bergantung pada huruf pertama yang ada di sebelahnya. Nah, cara kerja yang melihat "siapa di sebelahku sebelum aku berubah" itulah gambaran paling dekat dari <strong>Context-Sensitive Grammar</strong>.
+          </p>
+        </div>
+
+        <p>
+          Di dalam peta besar teori bahasa komputer (yang dikenal sebagai <em>Hierarki Chomsky</em>), CSG menempati peringkat <strong>Tipe 1</strong>. Artinya, aturan ini punya kemampuan cukup tinggi untuk mengenali pola-pola rumit yang gagal dipahami oleh aturan tata bahasa yang lebih sederhana.
+        </p>
+      </section>
+
+      <!-- BAGIAN 2: Perbedaan dengan Regular Grammar & Context-Free Grammar -->
+      <section id="perbedaan-grammar" class="scroll-mt-8 pt-8 border-t border-[#E5E5E5]">
+        <h2 class="text-xl font-semibold text-[#111111] mb-4">
+          2. Bedanya dengan Regular Grammar dan Context-Free Grammar
+        </h2>
+        <p class="mb-4">
+          Untuk mengerti posisi CSG, kita bisa membandingkannya dengan dua "saudaranya" yang lebih sederhana. Bayangkan ketiganya seperti tiga petugas pemeriksa tiket dengan tingkat daya ingat yang berbeda-beda:
+        </p>
+
+        <ul class="space-y-4 mb-6">
+          <li class="pl-4 border-l-2 border-[#CCCCCC]">
+            <strong class="text-[#111111]">Regular Grammar (Tipe 3 &mdash; Daya ingat paling pendek):</strong><br>
+            <span class="text-[#444444]">Petugas ini hanya mengecek huruf satu per satu secara lurus dari kiri ke kanan tanpa mencatat apa yang sudah lewat. Dia pintar mengecek pola sederhana—misalnya memastikan format alamat email punya tanda <span class="font-mono text-sm">@</span>—tapi dia <strong>tidak bisa berhitung</strong>. Kalau disuruh memastikan jumlah tanda kurung buka sama persis dengan kurung tutup, dia langsung menyerah.</span>
+          </li>
+          <li class="pl-4 border-l-2 border-[#888888]">
+            <strong class="text-[#111111]">Context-Free Grammar / CFG (Tipe 2 &mdash; Punya ingatan tumpukan):</strong><br>
+            <span class="text-[#444444]">Petugas ini jauh lebih pintar karena punya catatan seperti tumpukan piring (<em>stack</em>). Dia sanggup mencocokkan dua hal yang berpasangan, seperti tanda kurung buka <span class="font-mono text-sm">(</span> dan kurung tutup <span class="font-mono text-sm">)</span>, atau memastikan jumlah huruf <span class="font-mono text-sm">a</span> dan <span class="font-mono text-sm">b</span> sama banyak (misalnya <span class="font-mono text-sm">aaabbb</span>). Tapi sesuai namanya (<em>Context-Free</em> atau bebas konteks), dia mengubah satu bagian <strong>tanpa peduli siapa tetangga kiri-kanannya</strong>. Akibatnya, dia kewalahan kalau harus mencocokkan tiga kelompok sekaligus.</span>
+          </li>
+          <li class="pl-4 border-l-2 border-[#111111]">
+            <strong class="text-[#111111]">Context-Sensitive Grammar / CSG (Tipe 1 &mdash; Peka terhadap tetangga):</strong><br>
+            <span class="text-[#444444]">Petugas yang satu ini selalu menengok ke kiri dan ke kanan sebelum melakukan perubahan. Berkat kemampuan melihat situasi sekitar, CSG sanggup mengenali pola tiga kelompok seimbang seperti <span class="font-mono text-sm">a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></span>—artinya jumlah <span class="font-mono text-sm">a</span>, <span class="font-mono text-sm">b</span>, dan <span class="font-mono text-sm">c</span> harus sama persis (contoh: <span class="font-mono text-sm">aabbcc</span>). Tugas seperti ini mustahil diselesaikan oleh Regular maupun Context-Free Grammar.</span>
+          </li>
+        </ul>
+
+        <!-- Tabel Perbandingan Minimalis -->
+        <div class="overflow-x-auto my-6">
+          <table class="w-full text-left border-collapse border border-[#E5E5E5] text-sm">
+            <thead>
+              <tr class="bg-[#F3F3F3] border-b border-[#E5E5E5]">
+                <th class="py-2.5 px-3 font-semibold text-[#111111]">Perbedaan</th>
+                <th class="py-2.5 px-3 font-semibold text-[#111111]">Regular (Tipe 3)</th>
+                <th class="py-2.5 px-3 font-semibold text-[#111111]">Context-Free (Tipe 2)</th>
+                <th class="py-2.5 px-3 font-semibold text-[#111111]">Context-Sensitive (Tipe 1)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5E5E5] bg-white">
+              <tr>
+                <td class="py-2.5 px-3 font-medium">Cara Mengubah Simbol</td>
+                <td class="py-2.5 px-3 text-[#444444]">Lurus satu arah dari kiri ke kanan</td>
+                <td class="py-2.5 px-3 text-[#444444]">Langsung diubah tanpa melihat tetangga</td>
+                <td class="py-2.5 px-3 text-[#444444]">Harus melihat simbol tetangga kiri &amp; kanan</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-medium">Bentuk Rumus</td>
+                <td class="py-2.5 px-3 font-mono text-xs">A &rarr; aB atau A &rarr; a</td>
+                <td class="py-2.5 px-3 font-mono text-xs">A &rarr; &gamma; (kiri cuma 1 huruf kapital)</td>
+                <td class="py-2.5 px-3 font-mono text-xs">&alpha;A&beta; &rarr; &alpha;&gamma;&beta; (diapit konteks &alpha; dan &beta;)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-medium">Contoh Pola</td>
+                <td class="py-2.5 px-3 font-mono text-xs">ab, aabb (tanpa syarat jumlah sama)</td>
+                <td class="py-2.5 px-3 font-mono text-xs">a<sup>n</sup>b<sup>n</sup> (misal: aabb)</td>
+                <td class="py-2.5 px-3 font-mono text-xs">a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> (misal: aabbcc)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BAGIAN 3: Bagaimana Aturan Produksinya Bekerja? -->
+      <section id="aturan-produksi" class="scroll-mt-8 pt-8 border-t border-[#E5E5E5]">
+        <h2 class="text-xl font-semibold text-[#111111] mb-4">
+          3. Cara kerja aturan produksinya
+        </h2>
+        <p class="mb-4">
+          Di buku-buku ilmu komputer, aturan penggantian kata (disebut <strong>aturan produksi</strong>) pada CSG biasanya ditulis menggunakan simbol seperti ini:
+        </p>
+
+        <div class="my-5 p-4 bg-white border border-[#E5E5E5] rounded text-center font-mono text-base text-[#111111]">
+          &alpha;A&beta; &rarr; &alpha;&gamma;&beta;
+        </div>
+
+        <p class="mb-3">
+          Kelihatannya memang seperti rumus matematika yang menyeramkan, padahal maksudnya sangat sederhana kalau kita pecah satu per satu:
+        </p>
+        <ul class="list-disc list-inside space-y-2 mb-5 text-[#333333]">
+          <li><strong><span class="font-mono">A</span></strong> adalah huruf atau simbol utama yang ingin kita ubah.</li>
+          <li><strong><span class="font-mono">&alpha;</span> (alpha)</strong> adalah tetangga yang berada tepat di sebelah kiri <span class="font-mono">A</span>.</li>
+          <li><strong><span class="font-mono">&beta;</span> (beta)</strong> adalah tetangga yang berada tepat di sebelah kanan <span class="font-mono">A</span>.</li>
+          <li><strong><span class="font-mono">&gamma;</span> (gamma)</strong> adalah bentuk baru pengganti <span class="font-mono">A</span> (tidak boleh kosong).</li>
+        </ul>
+
+        <p class="mb-4">
+          Kalau dibaca pakai bahasa sehari-hari, rumus di atas berbunyi: <em>"Simbol <span class="font-mono">A</span> cuma boleh berubah menjadi <span class="font-mono">&gamma;</span>, <strong>asalkan</strong> di sebelah kirinya ada <span class="font-mono">&alpha;</span> dan di sebelah kanannya ada <span class="font-mono">&beta;</span>. Sementara itu, tetangganya (<span class="font-mono">&alpha;</span> dan <span class="font-mono">&beta;</span>) tetap diam di tempat dan tidak ikut berubah."</em>
+        </p>
+
+        <p class="mb-6">
+          Selain itu, CSG punya satu pantangan utama: <strong>panjang teks tidak boleh menyusut</strong> (<em>non-contracting</em>). Artinya, jumlah huruf setelah diubah tidak boleh lebih sedikit dibanding sebelum diubah (<span class="font-mono text-sm">|&alpha;A&beta;| &le; |&alpha;&gamma;&beta;|</span>). Teksnya boleh tetap sama panjangnya atau bertambah panjang, tapi tidak boleh tiba-tiba menghilang.
+        </p>
+
+        <!-- Simulasi Interaktif Sederhana -->
+        <div class="my-6 p-5 bg-white border border-[#E5E5E5] rounded">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#EEEEEE]">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-[#666666]">Simulasi Sederhana</span>
+              <h3 class="text-sm font-semibold text-[#111111]">Bagaimana CSG Menyusun Kata <span class="font-mono">"aabbcc"</span></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="prev-step" type="button" class="px-3 py-1.5 text-xs font-mono border border-[#CCCCCC] rounded bg-[#FAFAFA] hover:bg-[#EEEEEE] disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                &larr; Sebelumnya
+              </button>
+              <button id="next-step" type="button" class="px-3 py-1.5 text-xs font-mono border border-[#111111] rounded bg-[#111111] text-white hover:bg-[#333333] disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                Lanjut &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-baseline justify-between text-xs font-mono text-[#666666]">
+              <span id="step-counter">Langkah 1 dari 7</span>
+              <span id="rule-applied">Status: Mulai dari simbol awal</span>
+            </div>
+            
+            <!-- Tampilan String Saat Ini -->
+            <div class="p-3 bg-[#FAFAFA] border border-[#E5E5E5] rounded font-mono text-lg tracking-widest text-center text-[#111111]" id="current-string">
+              S
+            </div>
+
+            <!-- Penjelasan Santai Per Langkah -->
+            <p class="text-sm text-[#444444]" id="step-explanation">
+              Kita mulai dari satu simbol awal <strong>S</strong>. Target kita adalah membentuk kata <strong>aabbcc</strong> (2 huruf a, 2 huruf b, 2 huruf c) menggunakan aturan yang melihat tetangga.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAGIAN 4: Pengenalan Linear Bounded Automata (LBA) -->
+      <section id="pengenalan-lba" class="scroll-mt-8 pt-8 border-t border-[#E5E5E5]">
+        <h2 class="text-xl font-semibold text-[#111111] mb-4">
+          4. Kenalan dengan Linear Bounded Automata (LBA)
+        </h2>
+        <p class="mb-4">
+          Dalam ilmu komputer, aturan tata bahasa (<em>grammar</em>) selalu berpasangan dengan sebuah konsep mesin abstrak (disebut <em>automaton</em>) yang bertugas mengecek apakah sebuah teks mematuhi aturan atau tidak. Nah, mesin pasangan khusus untuk CSG bernama <strong>Linear Bounded Automata (LBA)</strong>.
+        </p>
+
+        <p class="mb-4">
+          Supaya kebayang wujudnya, bayangkan sebuah <strong>Mesin Turing</strong>—konsep komputer paling dasar yang cara kerjanya mirip pita kaset atau pita kertas panjang berisi kotak-kotak huruf. Mesin ini punya kepala pembaca yang bisa bergerak maju-mundur untuk membaca, menghapus, lalu menulis ulang huruf di dalam kotak-kotak tersebut.
+        </p>
+
+        <!-- Analogi Pita Kertas -->
+        <div class="my-6 p-4 bg-white border border-[#E5E5E5] rounded">
+          <p class="text-sm font-semibold text-[#111111] mb-2">Apa bedanya LBA dengan Mesin Turing biasa?</p>
+          <p class="text-sm text-[#444444] mb-3">
+            Mesin Turing biasa dibekali pita kertas (ruang memori) yang panjangnya <strong>tak terbatas</strong>—dia bebas memakai kertas sebanyak apa pun untuk coret-coretan. Sebaliknya, <strong>LBA adalah Mesin Turing yang pitanya dibatasi</strong>.
+          </p>
+          <div class="p-3 bg-[#FAFAFA] border border-[#E5E5E5] rounded font-mono text-xs sm:text-sm text-center overflow-x-auto">
+            <span class="text-[#777777]">[batas kiri]</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">a</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">a</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">b</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">b</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">c</span> | <span class="px-1.5 py-0.5 bg-white border border-[#CCCCCC]">c</span> | <span class="text-[#777777]">[batas kanan]</span>
+          </div>
+          <p class="text-xs text-[#666666] mt-2">
+            Ruang kerja LBA sebanding (<em>linear</em>) dengan panjang kata yang sedang diperiksa. Kalau kata yang dicek panjangnya 6 huruf, mesin hanya boleh bergerak dan coret-coret di dalam 6 kotak itu saja, tidak boleh keluar melewati pagar batas kiri dan kanan.
+          </p>
+        </div>
+
+        <p>
+          Kenapa pembatasan ruang kerja ini cocok sekali dengan CSG? Karena sifat CSG tadi yang tidak pernah menyusutkan panjang teks. Saat LBA mengecek apakah sebuah kata valid menurut aturan CSG, ia cukup bekerja bolak-balik di dalam kotak kata itu sendiri tanpa butuh kertas tambahan. Jadi singkatnya: <strong>setiap pola bahasa yang disusun dengan CSG, pasti bisa diperiksa kebenarannya oleh mesin LBA</strong>.
+        </p>
+      </section>
+
+      <!-- Catatan Video Penjelasan Lanjutan -->
+      <aside class="pt-8 border-t border-[#E5E5E5]">
+        <div class="pl-4 border-l-2 border-[#111111] py-1">
+          <p class="text-sm font-semibold text-[#111111] mb-1">
+            Ingin melihat penjelasan visual yang lebih ringkas?
+          </p>
+          <p class="text-sm text-[#444444] mb-2">
+            Kalau tulisan di atas masih terasa agak abstrak dan kamu lebih nyaman memahami lewat ilustrasi video singkat, saya sudah menyiapkan penjelasan lanjutan yang lebih simpel di YouTube:
+          </p>
+          <p class="text-sm">
+            <a href="https://www.youtube.com/watch?v=eakSXwnFAyY" target="_blank" rel="noopener noreferrer" class="font-medium text-[#111111] underline decoration-[#888888] underline-offset-4 hover:decoration-[#111111]">
+              Tonton Video Penjelasan Lanjutan di YouTube &rarr;
+            </a>
+            <span class="block font-mono text-xs text-[#666666] mt-1 break-all">
+              https://www.youtube.com/watch?v=eakSXwnFAyY
+            </span>
+          </p>
+        </div>
+      </aside>
+
+    </article>
+
+    <!-- Footer Sederhana dengan Nama dan NIM -->
+    <footer class="mt-16 pt-6 border-t border-[#E5E5E5] text-xs text-[#666666] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <span>Ditulis oleh <strong class="font-medium text-[#333333]">Zia Ulhaq</strong> (<span class="font-mono">D121251024</span>)</span>
+      <a href="#" class="underline decoration-[#CCCCCC] underline-offset-4 hover:decoration-[#111111]">Kembali ke atas &uarr;</a>
+    </footer>
+
+  </main>
+
+  <!-- Script minimal untuk navigasi langkah simulasi CSG -->
+  <script>
+    (function () {
+      const steps = [
+        {
+          str: 'S',
+          rule: 'Status: Simbol awal',
+          desc: 'Kita mulai dari satu simbol awal <strong>S</strong>. Target kita adalah membentuk kata <strong>aabbcc</strong> (2 huruf a, 2 huruf b, 2 huruf c) menggunakan aturan yang melihat tetangga.'
+        },
+        {
+          str: 'aSBC',
+          rule: 'Aturan: S → aSBC',
+          desc: 'Simbol <strong>S</strong> dipecah menjadi satu paket lengkap <strong>aSBC</strong> (menyimpan stok satu a, satu B, dan satu C).'
+        },
+        {
+          str: 'aaBCBC',
+          rule: 'Aturan: S → aBC',
+          desc: 'Simbol <strong>S</strong> yang tersisa diubah menjadi <strong>aBC</strong>. Sekarang kita sudah punya dua huruf <strong>a</strong>, dua <strong>B</strong>, dan dua <strong>C</strong>, tapi urutannya masih berantakan (<strong>BCBC</strong>).'
+        },
+        {
+          str: 'aaBBCC',
+          rule: 'Aturan Konteks: CB → BC',
+          desc: 'Di sinilah aturan <strong>Context-Sensitive</strong> bekerja! Huruf <strong>C</strong> boleh bertukar posisi dengan <strong>B</strong> karena mereka bersebelahan (<strong>CB &rarr; BC</strong>). Urutannya pun rapi menjadi <strong>aaBBCC</strong>.'
+        },
+        {
+          str: 'aabBCC',
+          rule: 'Aturan Konteks: aB → ab',
+          desc: 'Huruf kapital <strong>B</strong> boleh berubah menjadi huruf kecil <strong>b</strong> karena di sebelah kirinya ada tetangga huruf <strong>a</strong>.'
+        },
+        {
+          str: 'aabbCC',
+          rule: 'Aturan Konteks: bB → bb',
+          desc: 'Huruf kapital <strong>B</strong> kedua berubah menjadi huruf kecil <strong>b</strong> karena melihat tetangga kirinya sudah berupa huruf <strong>b</strong>.'
+        },
+        {
+          str: 'aabbcc',
+          rule: 'Aturan Konteks: bC → bc, lalu cC → cc',
+          desc: 'Dengan cara yang sama, <strong>C</strong> berubah menjadi <strong>c</strong> setelah melihat tetangga kirinya adalah <strong>b</strong> atau <strong>c</strong>. Kata akhir <strong>aabbcc</strong> pun terbentuk!'
+        }
+      ];
+
+      let currentIndex = 0;
+
+      const stepCounterEl = document.getElementById('step-counter');
+      const ruleAppliedEl = document.getElementById('rule-applied');
+      const currentStringEl = document.getElementById('current-string');
+      const stepExplanationEl = document.getElementById('step-explanation');
+      const prevBtn = document.getElementById('prev-step');
+      const nextBtn = document.getElementById('next-step');
+
+      function renderStep() {
+        const current = steps[currentIndex];
+        stepCounterEl.textContent = `Langkah ${currentIndex + 1} dari ${steps.length}`;
+        ruleAppliedEl.textContent = current.rule;
+        currentStringEl.textContent = current.str;
+        stepExplanationEl.innerHTML = current.desc;
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === steps.length - 1;
+      }
+
+      prevBtn.addEventListener('click', function () {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderStep();
+        }
+      });
+
+      nextBtn.addEventListener('click', function () {
+        if (currentIndex < steps.length - 1) {
+          currentIndex++;
+          renderStep();
+        }
+      });
+
+      renderStep();
+    })();
+  </script>
+</body>
+</html>
